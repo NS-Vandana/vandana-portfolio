@@ -1,0 +1,236 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+html { scroll-behavior: smooth; font-size: 16px; }
+@media (min-width: 1280px) { html { font-size: 17.5px; } }
+@media (min-width: 1536px) { html { font-size: 19px; } }
+@media (min-width: 1920px) { html { font-size: 21px; } }
+body { background: #070A12; color: #f1f5f9; font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+@layer components {
+  /* glass surfaces — adapted from the GlassyUI card / navbar / button / modal patterns */
+  .hud, .glass { @apply rounded-2xl; background: linear-gradient(135deg, rgba(120,255,235,.10), rgba(255,255,255,.03) 55%, rgba(139,92,246,.08)), rgba(8,13,24,.55); border: 1px solid rgba(255,255,255,.13);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 10px 40px rgba(0,0,0,.40), 0 0 24px rgba(56,189,248,.06); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+  .glass-btn { background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); backdrop-filter: blur(12px); transition: all .25s; }
+  .glass-btn:hover { border-color: rgba(56,189,248,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 22px rgba(56,189,248,.35); }
+  .step-dot { @apply absolute -left-[31px] top-1 h-3 w-3 rounded-full; background: radial-gradient(circle at 30% 30%, #99f6e4, #38BDF8); box-shadow: 0 0 12px rgba(56,189,248,.8); }
+  .tag { @apply font-mono text-[0.800rem] font-semibold uppercase tracking-[.18em] text-sky-400; }
+  .chip { @apply rounded-md border border-slate-700 px-2 py-1 font-mono text-[0.800rem] text-slate-300; }
+  .grad { @apply bg-gradient-to-r from-sky-400 to-violet-500 bg-clip-text text-transparent; }
+}
+h1, h2, h3 { font-family: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+a:focus-visible, button:focus-visible { outline: 2px solid #38BDF8; outline-offset: 3px; }
+@keyframes scan { from { top: 0 } to { top: 100% } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .scan { animation: none !important; } }
+@keyframes holo { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.holo { animation: holo 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .holo { animation: none; } }
+@keyframes breathe { 0%, 100% { scale: 1; } 50% { scale: 1.012; } }
+.breathe { animation: breathe 8s ease-in-out infinite; transform-origin: 50% 70%; }
+@media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }
+@keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .floaty { animation: none; } }
+
+/* character lighting: slight lift on the navy blazer + a thin teal rim light so the silhouette reads against the dark scene */
+.scene-img { filter: brightness(1.06) contrast(1.04) saturate(1.08) drop-shadow(0 0 28px rgba(56,189,248,.28)); }
+
+/* Desktop Profile-Differentiated Mild 1px Glass Borders (matching mobile HUD accents) */
+main #hero .hud,
+main #hero .glass,
+main #about .hud,
+main #about .glass {
+  border-color: rgba(56, 189, 248, 0.34) !important;
+}
+
+main #work .hud,
+main #work .glass {
+  border-color: rgba(245, 196, 66, 0.36) !important;
+}
+
+main #work article:nth-child(4n+1),
+main #work .grid > div:nth-child(4n+1) {
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+main #work article:nth-child(4n+2),
+main #work .grid > div:nth-child(4n+2) {
+  border-color: rgba(52, 211, 153, 0.40) !important;
+}
+main #work article:nth-child(4n+3),
+main #work .grid > div:nth-child(4n+3) {
+  border-color: rgba(251, 191, 36, 0.40) !important;
+}
+main #work article:nth-child(4n+4),
+main #work .grid > div:nth-child(4n+4) {
+  border-color: rgba(192, 132, 252, 0.35) !important;
+}
+
+main #toolkit .hud,
+main #toolkit .glass {
+  border-color: rgba(244, 114, 182, 0.34) !important;
+}
+
+main #impact .hud,
+main #impact .glass,
+main #experience .hud,
+main #experience .glass {
+  border-color: rgba(167, 139, 250, 0.34) !important;
+}
+
+main #contact .hud,
+main #contact .glass {
+  position: relative;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  padding-top: 2.85rem !important;
+}
+
+main #contact .hud::before,
+main #contact .glass::before {
+  content: "\2022  DIRECT CONTACT  \00B7  UAE READY";
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.48rem 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #99f6e4;
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.20);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+main #exit .hud,
+main #exit .glass {
+  border-color: rgba(52, 211, 153, 0.40) !important;
+}
+
+/* Zero-flash intro curtain: keep main content hidden until Preloader finishes */
+body:not(.app-ready) main,
+body:not(.app-ready) header {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.app-ready main,
+body.app-ready header {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 0.45s ease;
+}
+
+
+/* Custom Split Palette: Animated Obsidian Aurora-Glass Pill + Metallic Champagne Gold CTA */
+@keyframes auroraWave {
+  0%, 100% {
+    transform: translateX(-10%) scaleX(1.04) rotate(-1.5deg);
+    filter: blur(8px) brightness(1);
+  }
+  50% {
+    transform: translateX(10%) scaleX(1.12) rotate(1.5deg);
+    filter: blur(10px) brightness(1.18);
+  }
+}
+
+.btn-aurora-glass,
+.chip-aurora-active {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(30, 41, 59, 0.72) 0%, rgba(7, 10, 18, 0.94) 68%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -3px 10px rgba(255, 255, 255, 0.48),
+    0 10px 28px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  color: #ffffff !important;
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-aurora-glass::before,
+.chip-aurora-active::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -26%;
+  height: 58%;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    rgba(251, 146, 60, 0.95) 0%,
+    rgba(250, 204, 21, 0.85) 22%,
+    rgba(56, 189, 248, 0.92) 50%,
+    rgba(232, 121, 249, 0.95) 76%,
+    rgba(139, 92, 246, 0.95) 100%
+  );
+  animation: auroraWave 5.5s ease-in-out infinite;
+}
+
+.btn-aurora-glass::after,
+.chip-aurora-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 -2px 6px rgba(255, 255, 255, 0.65);
+}
+
+.btn-aurora-glass:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.46) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -3px 12px rgba(255, 255, 255, 0.68),
+    0 12px 32px rgba(56, 189, 248, 0.22) !important;
+}
+
+.btn-aurora-glass:hover::before {
+  animation-duration: 2.6s;
+}
+
+/* Static Metallic Champagne Gold with one-pass diagonal hover sheen */
+:where(.btn-champagne-gold) {
+  position: relative;
+}
+.btn-champagne-gold {
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%) !important;
+  border: 1.5px solid #10B981 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 24px rgba(16, 185, 129, 0.28), 0 4px 16px rgba(245, 158, 11, 0.22) !important;
+  color: #070A12 !important;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.25s ease;
+}
+
+.btn-champagne-gold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: skewX(-22deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-champagne-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  border-color: #34D399 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 22px rgba(16, 185, 129, 0.38), 0 0 28px rgba(251, 191, 36, 0.32) !important;
+}
+
+.btn-champagne-gold:hover::after {
+  left: 145%;
+}

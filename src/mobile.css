@@ -1,0 +1,129 @@
+/* Dedicated Mobile-Only Scope (.mobile-shell) ? clean dark glass cards + mild 1px borders + original Orbit preserved */
+.mobile-shell {
+  font-size: 13.2px;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+.mobile-shell main section {
+  min-height: auto !important;
+  padding: 0.5rem 0.95rem 2rem 0.95rem !important;
+  align-items: stretch !important;
+}
+
+.mobile-shell main section#exit {
+  padding-bottom: 5rem !important;
+}
+
+/* Uniform dark translucent glass fill on ALL cards; only the 1px hairline border changes subtly */
+.mobile-shell .hud,
+.mobile-shell .glass {
+  position: relative;
+  padding: 1rem !important;
+  border-radius: 1rem !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  background: linear-gradient(165deg, rgba(10, 20, 38, 0.56), rgba(5, 11, 22, 0.68)) !important;
+  backdrop-filter: blur(11px) !important;
+  -webkit-backdrop-filter: blur(11px) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36) !important;
+}
+
+/* Mild 1px profile-differentiated border lines (subtle & refined, never loud card fills) */
+.mobile-shell #hero .hud,
+.mobile-shell #hero .glass,
+.mobile-shell #about .hud,
+.mobile-shell #about .glass {
+  border-color: rgba(56, 189, 248, 0.34) !important; /* Mild Sky Cyan */
+}
+
+.mobile-shell #work .hud,
+.mobile-shell #work .glass {
+  border-color: rgba(245, 196, 66, 0.36) !important; /* Mild Royal Gold */
+}
+
+.mobile-shell #work article:nth-child(4n+1),
+.mobile-shell #work .grid > div:nth-child(4n+1) {
+  border-color: rgba(56, 189, 248, 0.35) !important; /* Mild Cyan ? AI */
+}
+.mobile-shell #work article:nth-child(4n+2),
+.mobile-shell #work .grid > div:nth-child(4n+2) {
+  border-color: rgba(52, 211, 153, 0.40) !important; /* Mild Emerald ? UAE / Data */
+}
+.mobile-shell #work article:nth-child(4n+3),
+.mobile-shell #work .grid > div:nth-child(4n+3) {
+  border-color: rgba(251, 191, 36, 0.40) !important; /* Mild Gold ? Power BI */
+}
+.mobile-shell #work article:nth-child(4n+4),
+.mobile-shell #work .grid > div:nth-child(4n+4) {
+  border-color: rgba(192, 132, 252, 0.35) !important; /* Mild Lavender ? Analytics */
+}
+
+.mobile-shell #toolkit .hud,
+.mobile-shell #toolkit .glass {
+  border-color: rgba(244, 114, 182, 0.34) !important; /* Mild Rose-Magenta */
+}
+
+.mobile-shell #impact .hud,
+.mobile-shell #impact .glass,
+.mobile-shell #experience .hud,
+.mobile-shell #experience .glass {
+  border-color: rgba(167, 139, 250, 0.34) !important; /* Mild Violet */
+}
+
+/* Contact Card ? Clean dark glass with mild cyan-teal border + clean status bar */
+.mobile-shell #contact .hud,
+.mobile-shell #contact .glass {
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+  background: linear-gradient(165deg, rgba(10, 22, 42, 0.60), rgba(6, 13, 26, 0.72)) !important;
+  padding-top: 2.6rem !important;
+}
+
+.mobile-shell #contact .hud::before,
+.mobile-shell #contact .glass::before {
+  content: "\2022  DIRECT CONTACT  \00B7  UAE READY";
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.42rem 0.95rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #99f6e4;
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.20);
+  border-top-left-radius: 0.95rem;
+  border-top-right-radius: 0.95rem;
+}
+
+/* Sign-Off Card ? Mild Emerald-Gold 1px border */
+.mobile-shell #exit .hud,
+.mobile-shell #exit .glass {
+  border-color: rgba(52, 211, 153, 0.40) !important;
+}
+
+/* Hero Mobile Typography & 2-Column Stat Grid */
+.mobile-shell #hero h1 {
+  font-size: 2.15rem !important;
+  line-height: 1.08 !important;
+}
+
+.mobile-shell #hero .hero-copy > p.font-display {
+  font-size: 1rem !important;
+  height: auto !important;
+  min-height: 1.65rem !important;
+}
+
+.mobile-shell #hero ul.grid-cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.5rem !important;
+}
+
+.mobile-shell #hero a.rounded-full {
+  padding: 0.6rem 1.1rem !important;
+  font-size: 0.85rem !important;
+}
