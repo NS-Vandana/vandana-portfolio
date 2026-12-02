@@ -1,123 +1,146 @@
-import { certs, experience, impact, links, toolkit, work } from "./data";
+import { links } from "./data";
+import { VANDANA_KNOWLEDGE, KnowledgeChunk } from "./knowledge/vandanaKnowledge";
 
-const chunks: string[] = [
-  "Vandana N.S is an AI/ML Data Analyst, Power BI Developer, Business Analyst and AI Engineer with 4+ years across analytics, ML and GenAI, based in Bengaluru and ready to relocate immediately to Dubai or Abu Dhabi, UAE.",
-  ...experience.map(([d, t, x]) => `${d}: ${t}. ${x}`),
-  ...work.map((w) => `${w.title} (${w.tag}): ${w.body}`),
-  "GitHub & LinkedIn Showcase — Deterministic AI Guardrails (github.com/NS-Vandana): BoundaryCheck (deterministic Python AST architectural boundary auditor for AI coding agents), sentinel-agents (local-first cross-editor runtime and skill compiler for Claude Code & VS Code), plus CI/CD static gates and runtime safety engines (ambiguity-gate, drip-guard, undo-graph).",
-  "GitHub & LinkedIn Showcase — UAE & BI Analytics: Dubai Property Dashboard (Power BI rental yield analysis & GradientBoosting price prediction model), Customer Churn & RFM Analytics, Agentic BI Engine (DuckDB + FastAPI + Streamlit), and n8n UAE compliance workflows (Ejari lead qualifier, FTA VAT invoice auditor, MoHRE visa tracker).",
-  ...toolkit.map(([k, v]) => `${k} skills: ${v}`),
-  ...impact.map(([n, s, l]) => `${n.toLocaleString("en-US")}${s} ${l}`),
-  `Certifications: ${certs.join("; ")}.`,
-  `Contact (Email, LinkedIn & GitHub): email ${links.email}; LinkedIn ${links.linkedin}; GitHub ${links.github}.`,
-];
+type ChatMsg = { role: "user" | "assistant"; content: string };
 
-const SYSTEM_PROMPT = `You are Ask Vandana AI, the official portfolio assistant for Vandana N.S.
-Answer recruiters and visitors concisely, warmly, and accurately using ONLY the verified facts below. Never invent metrics, employers, or dates. If asked something outside her profile, politely redirect to her verified work or contact email (${links.email}).
+const STOP_WORDS = new Set(
+  "the a an and or of to in on for with is are was were what which who how do does did can could would should about her his vandana tell me you your please project projects work works working these those this that it they them explain more details share give".split(" ")
+);
 
-VERIFIED PROFILE FACTS:
-${chunks.join("\n")}`;
+function cleanFormatting(text: string): string {
+  return text.replace(/\*\*(.*?)\*\*/g, "$1").trim();
+}
 
-const stop = new Set("the a an and or of to in on for with is are was what which who how do does did can about her his vandana tell me you your".split(" "));
-const words = (s: string) => s.toLowerCase().match(/[a-z0-9+#.-]{2,}/g)?.filter((w) => !stop.has(w)) ?? [];
+function tokenize(text: string): string[] {
+  return (text.toLowerCase().match(/[a-z0-9+#.-]{2,}/g) ?? [])
+    .filter((w) => !STOP_WORDS.has(w))
+    .map((w) => (w.endsWith("s") && w.length > 3 ? w.slice(0, -1) : w));
+}
 
-export function answerLocally(q: string): string {
-  const low = (q || "").toLowerCase().trim();
+function retrieveChunks(query: string, contextHint = "", topK = 5): KnowledgeChunk[] {
+  const qTokens = tokenize(query);
+  const hintTokens = tokenize(contextHint);
+  const effectiveTokens = qTokens.length > 0 ? [...qTokens, ...hintTokens.slice(0, 4)] : hintTokens;
 
-  // 1. Contact, Availability, Relocation & Hiring
-  if (
-    /(contact|email|mail|phone|reach|linkedin|github|hire|hiring|availab|relocat|notice|visa|dubai|abu dhabi|uae|salary|compensation)/.test(low) &&
-    !/(real estate|ejari|vat|fta|mohre|property|churn|dashboard|n8n|workflow)/.test(low)
-  ) {
-    return [
-      "Vandana N.S is based in Bengaluru and available to relocate immediately to Dubai or Abu Dhabi, UAE for full-time AI/ML Data Analyst, Power BI Developer, Business Analyst, or AI Engineer roles.",
-      `• Email: ${links.email}`,
-      `• LinkedIn: ${links.linkedin}`,
-      `• GitHub: ${links.github}`,
-    ].join("\n");
+  if (effectiveTokens.length === 0) {
+    return [VANDANA_KNOWLEDGE[6], VANDANA_KNOWLEDGE[0], VANDANA_KNOWLEDGE[5]];
   }
 
-  // 2. Amazon & Work Experience
-  if (/(amazon|experience|work history|background|career|pwc|bcg|hgs|rlhf|years)/.test(low)) {
-    return [
-      "Vandana brings 4+ years of production analytics, GenAI, and BI experience:",
-      "• Amazon (2024–2025) — AI/ML Data Analyst (GenAI & RLHF): Engineered 250,000+ RLHF and fine-tuning data points across 18 global regions and 10 languages, lifting GenAI model accuracy by 40% and cutting post-release defects by 35%.",
-      "• PwC Switzerland & BCG X — Client Advisory & Consulting Data Analytics: Built executive Power BI suites, churn models, and automated reporting pipelines.",
-      "• HGS — Senior Healthcare Data & Claims Analyst: Achieved 98% claims processing accuracy under strict HIPAA compliance.",
-    ].join("\n");
+  const lowCombined = `${query} ${contextHint}`.toLowerCase();
+  const isAskingHow = /\b(how|mechanism|under the hood|architecture|works|explain)\b/i.test(query);
+
+  const scored = VANDANA_KNOWLEDGE.map((chunk) => {
+    const tagSet = new Set(chunk.tags.flatMap((t) => tokenize(t)));
+    const titleSet = new Set(tokenize(chunk.title));
+    const factSet = new Set(tokenize(chunk.fact));
+
+    let rawScore = 0;
+    for (const tok of qTokens) {
+      if (tagSet.has(tok)) rawScore += 4.5;
+      if (titleSet.has(tok)) rawScore += 3.0;
+      if (factSet.has(tok)) rawScore += 1.0;
+    }
+
+    const hintWeight = qTokens.length === 0 ? 1.0 : 0.4;
+    for (const tok of hintTokens) {
+      if (tagSet.has(tok)) rawScore += 4.0 * hintWeight;
+      if (titleSet.has(tok)) rawScore += 2.5 * hintWeight;
+    }
+
+    for (const tag of chunk.tags) {
+      if (tag.length > 4 && lowCombined.includes(tag)) {
+        rawScore += 3.5;
+      }
+    }
+
+    if (isAskingHow && chunk.id === "guardrails-how-it-works" && rawScore > 0) {
+      rawScore += 6.0;
+    }
+
+    return { chunk, score: rawScore * chunk.priority };
+  });
+
+  return scored
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK)
+    .map((item) => item.chunk);
+}
+
+export function answerLocally(input: string | ChatMsg[]): string {
+  const history = typeof input === "string" ? [{ role: "user" as const, content: input }] : input;
+  const clean = (history[history.length - 1]?.content ?? "").trim();
+  const priorContext = history
+    .slice(-3, -1)
+    .map((m) => m.content)
+    .join(" ");
+
+  const matches = retrieveChunks(clean, priorContext, 2);
+
+  if (matches.length === 0) {
+    return cleanFormatting(
+      [
+        "I'd love to help! You can ask me anything about Vandana's resume, GitHub, LinkedIn, or UAE availability — for example:",
+        "• Deterministic AI Guardrails: BoundaryCheck, sentinel-agents & her 9-tool governance suite",
+        "• Amazon GenAI & RLHF: 40% accuracy lift across 250,000+ evaluation data points",
+        "• Power BI, SQL & UAE n8n Automations: Dubai Property Dashboard, Ejari & FTA VAT workflows",
+        `• UAE Relocation & Contact: Immediate relocation to Dubai/Abu Dhabi (${links.email})`,
+      ].join("\n")
+    );
   }
 
-  // 3. Deterministic AI Guardrails & Open-Source GitHub Tools
-  if (/(guardrail|boundary|sentinel|ast|z3|safety|open.?source|repo|ambiguity|drip|undo|sql.?shield)/.test(low)) {
-    return [
-      "Vandana builds zero-dependency, local-first deterministic AI guardrails (github.com/NS-Vandana):",
-      "• BoundaryCheck (agent-boundary-gate): Python AST architectural boundary gate enforcing module rules before AI coding agents commit changes.",
-      "• sentinel-agents: Local-first cross-editor runtime and skill compiler for Claude Code & VS Code.",
-      "• 9-Tool Governance Suite: Includes sql-shield, n8n-audit-lint, ambiguity-gate, drip-guard, and undo-graph.",
-    ].join("\n");
+  const primary = matches[0];
+  const secondary = matches[1];
+  const wantsRepo = /\b(github|repo|repository|link|code|source)\b/i.test(clean);
+
+  let reply = primary.humanResponse;
+
+  // If the user asked a multi-part question (e.g. "LinkedIn and UAE availability"), blend the 2nd match
+  if (secondary && secondary.category !== primary.category && clean.split(/\s+/).length >= 5) {
+    reply += `\n\n${secondary.humanResponse}`;
+  } else if (wantsRepo && primary.category !== "contact" && primary.category !== "github-repos" && !reply.includes(links.github)) {
+    reply += `\n\nYou can check out the source code directly on her GitHub: ${links.github}.`;
+  } else if (primary.followUp) {
+    reply += `\n\n${primary.followUp}`;
   }
 
-  // 4. Power BI, SQL, Python & BI Analytics
-  if (/(power ?bi|sql|dashboard|dax|python|analytics|duckdb|tableau|excel|churn|rfm|property)/.test(low)) {
-    return [
-      "Vandana specializes in end-to-end BI engineering and predictive analytics:",
-      "• Core BI & Data Stack: Power BI (DAX, Power Query, frosted glassmorphism executive dashboards), SQL (MySQL, PostgreSQL, DuckDB), Python (Pandas, Scikit-learn, FastAPI, Streamlit), and Advanced Excel.",
-      "• Featured BI Systems: Dubai Property Dashboard (rental yield + GradientBoosting price predictor), Customer Churn & RFM Analytics, and Agentic BI Engine (natural-language to SQL via DuckDB + Groq).",
-    ].join("\n");
-  }
-
-  // 5. n8n & UAE Automation Workflows
-  if (/(n8n|automation|workflow|ejari|vat|fta|visa|mohre|rag|chatbot)/.test(low)) {
-    return [
-      "Vandana architects production n8n + LLM automations tailored for UAE operations:",
-      "• UAE Real Estate Lead Qualifier & Ejari Validator: Bilingual intake + Gemini Vision document extraction + 0–100 lead scoring.",
-      "• FTA 5% VAT Invoice Auditor & MoHRE Visa-Compliance Tracker: Automated tax validation and expiry alerting.",
-      "• Enterprise RAG Assistant: Grounded document Q&A with deterministic guardrails and zero data leakage.",
-    ].join("\n");
-  }
-
-  // 6. Certifications & Education
-  if (/(cert|education|degree|iiitb|google|dubai future|prompt|agile|six sigma|aws)/.test(low)) {
-    return [
-      "Education & Verified Certifications:",
-      "• Executive Post Graduate Programme in Data Science (EPGDS) — IIIT Bangalore",
-      "• B.Com in Accounting & Finance — Bangalore University",
-      `• Certifications: ${certs.join(" • ")}`,
-    ].join("\n");
-  }
-
-  // 7. General Keyword Fallback
-  const qw = new Set(words(low));
-  const scored = chunks
-    .map((c) => ({ c, s: words(c).filter((w) => qw.has(w)).length }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, 2);
-
-  return scored.length
-    ? scored.map((x) => x.c).join("\n\n")
-    : [
-        "Ask me anything about Vandana N.S — for example:",
-        "• Amazon GenAI & RLHF impact (40% accuracy lift across 250k+ data points)",
-        "• Deterministic AI guardrails (BoundaryCheck & 9-tool governance suite)",
-        "• Power BI, SQL & UAE n8n automations (Ejari, FTA VAT, Dubai Property)",
-        `• Direct contact & Dubai/Abu Dhabi availability (${links.email})`,
-      ].join("\n");
+  return cleanFormatting(reply);
 }
 
 export async function ask(
-  input: string | { role: "user" | "assistant"; content: string }[],
+  input: string | ChatMsg[],
   onStatus?: (s: string) => void
 ): Promise<string> {
   const history = typeof input === "string" ? [{ role: "user" as const, content: input }] : input;
   const q = history[history.length - 1]?.content ?? "";
+  const priorContext = history
+    .slice(-3, -1)
+    .map((m) => m.content)
+    .join(" ");
+
   onStatus?.("Thinking...");
+
+  const retrieved = retrieveChunks(q, priorContext, 5);
+  const contextText = (retrieved.length > 0 ? retrieved : VANDANA_KNOWLEDGE.slice(0, 6))
+    .map((c) => `[${c.title}]\n${c.fact}`)
+    .join("\n\n");
+
+  const systemPrompt = `You are Ask Vandana AI, a warm, articulate, human-sounding portfolio assistant representing Vandana N.S to recruiters, hiring managers, and collaborators.
+
+How to respond:
+- Answer any natural question about Vandana's resume, Amazon/PwC/BCG X/HGS experience, GitHub repositories, LinkedIn profile, technical skills, or UAE relocation/visa/role availability using the verified facts below.
+- Sound like a sharp, helpful colleague having a real conversation—adapt naturally to follow-ups, comparisons, and multi-part recruiter questions.
+- Keep answers concise (2–4 sentences or clean • bullet points). Do NOT use ** markdown asterisks because the chat UI renders plain text.
+- Never invent employers, dates, or metrics not in the verified facts. If a recruiter asks for something specific not covered (like a custom salary figure or reference), respond warmly and invite them to email ${links.email}.
+
+VERIFIED PORTFOLIO KNOWLEDGE:
+${contextText}`;
 
   const apiKey = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GEMINI_API_KEY)?.trim();
   if (apiKey) {
     try {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 7000);
+      const t = setTimeout(() => ctl.abort(), 8000);
       const contents = history.slice(-6).map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
         parts: [{ text: m.content }],
@@ -128,9 +151,9 @@ export async function ask(
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: { temperature: 0.3, maxOutputTokens: 320 },
+            generationConfig: { temperature: 0.45, maxOutputTokens: 380 },
           }),
           signal: ctl.signal,
         }
@@ -139,12 +162,12 @@ export async function ask(
       if (r.ok) {
         const j = await r.json();
         const text = j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) return text;
+        if (text) return cleanFormatting(text);
       }
     } catch {
-      /* fall through cleanly to verified local CV/GitHub knowledge base */
+      /* fall through cleanly to local RAG synthesizer */
     }
   }
 
-  return answerLocally(q);
+  return answerLocally(history);
 }
